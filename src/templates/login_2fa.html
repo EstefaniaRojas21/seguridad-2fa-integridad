@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Verificación 2FA - Sistema de Seguridad{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>🔐 Verificación de Dos Factores</h2>
+    <p>Hola <strong>{{ username }}</strong>, por favor ingrese el código de 6 dígitos de su aplicación autenticadora.</p>
+
+    {% if qr_uri %}
+    <div class="qr-container" style="background-color: #e8f4f8; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+        <h3>📱 Primera Vez Configurando 2FA</h3>
+        <p>Escanee este código QR con su aplicación autenticadora:</p>
+        <p style="font-size: 0.9rem; color: #666;">
+            <strong>Aplicaciones:</strong> Google Authenticator, Authy, Microsoft Authenticator
+        </p>
+        <div style="text-align: center;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={{ qr_uri }}" alt="QR Code" style="border: 2px solid #ddd; border-radius: 4px; padding: 0.5rem; background-color: white;">
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 1rem; margin-bottom: 1rem;">
+        <p style="margin: 0; font-size: 0.9rem;">
+            💡 El código cambia cada 30 segundos
+        </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login_2fa') }}" class="auth-form">
+        <div class="form-group">
+            <label for="code">Código 2FA (6 dígitos):</label>
+            <input type="text" 
+                   id="code" 
+                   name="code" 
+                   maxlength="6" 
+                   pattern="[0-9]{6}" 
+                   required 
+                   placeholder="000000"
+                   autocomplete="off"
+                   inputmode="numeric"
+                   autofocus>
+            <small class="form-hint">Solo números</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Verificar Código</button>
+    </form>
+
+    <p class="form-footer" style="text-align: center;">
+        <a href="{{ url_for('login') }}">← Volver al inicio de sesión</a>
+    </p>
+</div>
+{% endblock %}

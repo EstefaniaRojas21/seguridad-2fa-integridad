@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Sistema de Seguridad{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Bienvenido al Sistema de Autenticación Segura</h1>
+    <p>Un sistema completo con autenticación de dos factores (2FA) y verificación de integridad de mensajes.</p>
+    <div class="hero-buttons">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Registrarse</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Iniciar Sesión</a>
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <h3>🔐 Autenticación 2FA</h3>
+        <p>Protección adicional con códigos TOTP generados por aplicaciones autenticadoras.</p>
+    </div>
+    <div class="feature-card">
+        <h3>📧 Verificación de Integridad</h3>
+        <p>Los mensajes se protegen con HMAC-SHA256 para detectar cualquier alteración.</p>
+    </div>
+    <div class="feature-card">
+        <h3>🛡️ Seguridad Robusta</h3>
+        <p>Hashing de contraseñas, bloqueo de cuentas y auditoría completa.</p>
+    </div>
+</div>
+{% endblock %}

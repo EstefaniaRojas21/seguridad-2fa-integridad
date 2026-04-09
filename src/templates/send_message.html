@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Enviar Mensaje - Sistema de Seguridad{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Enviar Mensaje Seguro</h2>
+    <p>Los mensajes se envían con verificación de integridad HMAC-SHA256.</p>
+
+    <form method="POST" class="auth-form">
+        <div class="form-group">
+            <label for="content">Contenido del Mensaje:</label>
+            <textarea id="content" name="content" rows="4" required placeholder="Escriba su mensaje aquí..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Enviar Mensaje</button>
+    </form>
+
+    <p class="form-footer"><a href="{{ url_for('dashboard') }}">Volver al Dashboard</a></p>
+</div>
+{% endblock %}

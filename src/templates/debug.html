@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Debug - Usuarios Disponibles{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>🔧 Panel de Debug</h2>
+    <p><strong>NOTA:</strong> Esta página es solo para desarrollo. No usar en producción.</p>
+
+    <div class="debug-section">
+        <h3>👥 Usuarios Registrados</h3>
+        {% if users %}
+            <table class="debug-table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>2FA</th>
+                        <th>Activo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{% if user.two_fa_enabled %}✓ Sí{% else %}✗ No{% endif %}</td>
+                        <td>{% if user.is_active %}✓ Sí{% else %}✗ No{% endif %}</td>
+                        <td>
+                            <a href="/test_login/{{ user.username }}/test123" class="btn btn-small">Probar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No hay usuarios registrados.</p>
+        {% endif %}
+    </div>
+
+    <div class="debug-section">
+        <h3>🧪 Prueba Manual de Login</h3>
+        <form method="GET" action="/test_login/" class="test-form">
+            <div class="form-group">
+                <label>Usuario:</label>
+                <input type="text" id="test_user" placeholder="Ej: Estefania">
+            </div>
+            <div class="form-group">
+                <label>Contraseña:</label>
+                <input type="password" id="test_pass" placeholder="Contraseña">
+            </div>
+            <button type="button" onclick="testLogin()" class="btn btn-primary">Probar Credenciales</button>
+        </form>
+        <div id="test_result" style="margin-top: 1rem;"></div>
+    </div>
+
+    <div class="debug-section">
+        <h3>📋 Instrucciones</h3>
+        <ol>
+            <li>Verifica que tu usuario aparezca en la lista arriba</li>
+            <li>Si no aparece, regístrate primero</li>
+            <li>Usa el formulario de prueba para verificar tus credenciales</li>
+            <li>Si las credenciales son correctas, puedes iniciar sesión normalmente</li>
+        </ol>
+    </div>
+
+    <p><a href="{{ url_for('index') }}" class="btn btn-secondary">Volver a Inicio</a></p>
+</div>
+
+<style>
+.debug-section {
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.debug-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.debug-table th {
+    background-color: #2c3e50;
+    color: white;
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: bold;
+}
+
+.debug-table td {
+    border-bottom: 1px solid #ddd;
+    padding: 0.75rem;
+}
+
+.debug-table tr:hover {
+    background-color: #f5f5f5;
+}
+
+.test-form {
+    max-width: 400px;
+}
+
+#test_result {
+    padding: 1rem;
+    border-radius: 4px;
+    display: none;
+}
+
+#test_result.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    display: block;
+}
+
+#test_result.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    display: block;
+}
+</style>
+
+<script>
+async function testLogin() {
+    const username = document.getElementById('test_user').value;
+    const password = document.getElementById('test_pass').value;
+    const resultDiv = document.getElementById('test_result');
+
+    if (!username || !password) {
+        resultDiv.className = 'error';
+        resultDiv.innerHTML = '<strong>Error:</strong> Por favor ingresa usuario y contraseña';
+        return;
+    }
+
+    try {
+        const response = await fetch(`/test_login/${username}/${password}`);
+        const result = await response.json();
+
+        if (result.success) {
+            resultDiv.className = 'success';
+            resultDiv.innerHTML = `
+                <strong>✓ Credenciales correctas</strong><br>
+                Usuario: ${result.username}<br>
+                2FA: ${result['2fa_enabled'] ? 'Habilitado' : 'Deshabilitado'}
+            `;
+        } else {
+            resultDiv.className = 'error';
+            resultDiv.innerHTML = `<strong>✗ ${result.message}</strong>`;
+        }
+    } catch (error) {
+        resultDiv.className = 'error';
+        resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+    }
+}
+
+// Permitir Enter para enviar
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('#test_user, #test_pass');
+    inputs.forEach(input => {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') testLogin();
+        });
+    });
+});
+</script>
+{% endblock %}
